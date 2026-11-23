@@ -1,6 +1,34 @@
 \section{Method}
 \label{sec:method}
 
+\subsection{Data preparation}
+\label{sec:data_prep}
+
+The grism image is read from the FITS \texttt{PrimaryHDU} and raveled into the
+flat vector $\data\in\mathbb{R}^{\Npix}$. The point-spread function (PSF) width is
+taken from the header as a FWHM (default $1.6\,\mathrm{px}$) and converted to a
+standard deviation $\sigma_{\rm PSF}={\rm FWHM}/2.355$. The source catalogue is
+an ECSV table providing each source's position $(r_k,c_k)$ in detector
+$(\mathrm{row},\mathrm{col})$ coordinates and a truth flux per band,
+$f_{{\rm truth},k}^{({\rm band})}$, used to seed the forward model and to
+evaluate recovery. The grism calibration is obtained from the CRDS
+\texttt{GrismTrace} files via \grismagic; the wavelength coverage for dispersion
+order $+1$ is read from \texttt{trace.\_lam\_range}. The wavelength grid is
+\[
+\lambda_\ell \in [\max(\lambda_{\rm lo}\times10^4,\,7000),\;
+            \min(\lambda_{\rm hi}\times10^4,\,23000)]\;\text{\AA},
+\qquad \ell=1,\dots,\Nlam=150,
+\]
+linearly spaced. Sensitivity curves are read from the aXe ETC \texttt{.sens.fits}
+files and interpolated onto this grid independently per order.
+
+A thin \texttt{CRDSConfig} layer (subclass of \texttt{InstrumentConfig}) resolves
+two CRDS/\spectrex mismatches: the Angstrom-to-micrometre conversion
+($\lambda_{\rm \mu m}=\lambda_{\rm \AA}/10^4$) and the
+$(\mathrm{row},\mathrm{col})\leftrightarrow(\mathrm{col},\mathrm{row})$ swap, so
+that trace positions are consistently expressed in detector $(x,y)$ pixels.
+The configuration fixes \texttt{psf\_stamp\_size}=7 (a $7\times7$ stamp).
+
 \subsection{Forward model}
 \label{sec:forward}
 
@@ -23,13 +51,24 @@ unknowns. The dispersed image is
 where $o$ indexes dispersion orders, $S_o$ is the combined sensitivity,
 $\bm{r}_{k,o}(\lambda)$ is the trace position of source $k$ at wavelength $\lambda$
 from the instrument calibration (\grismagic), and $\mathcal{P}$ deposits flux on the
-detector. \todo{Define $\mathcal{P}$ exactly: bilinear scatter onto the four nearest pixels; optional Gaussian PSF
-via separable blur; wavelength-bin width / Jacobian convention.}
+detector. $\mathcal{P}$ is a bilinear scatter onto the four nearest pixels at the
+sub-pixel trace position; in the \texttt{GaussianPSFOperator} variant (used in all
+simulations below) each deposition is replaced by a Gaussian stamp of size
+$21\times21$ with $\sigma=\sigma_{\rm PSF}$, centred at the sub-pixel trace
+point. \todo{Reconcile the stamp size: \texttt{CRDSConfig} sets
+\texttt{psf\_stamp\_size}=7 while the operator uses a $21\times21$ kernel; document
+the intended value and the reason for the discrepancy.}
+The stamp is centred at the sub-pixel trace point, which suppresses the
+sub-pixel aliasing that a pure bilinear scatter introduces for narrow PSFs.
+Wavelength-bin widths / Jacobians follow the CRDS convention (unit Jacobian on
+the linear $\lambda$ grid; no extra factor).
 
 \subsection{Spectral basis}
 \label{sec:basis}
-The basis is a PCA of a grid of Kurucz stellar atmospheres, with the mean spectrum
-included as the first component, so that $M = 11$ in the default configuration.
+The basis is an \texttt{EigenspectraBasis} built from \texttt{kurucz\_pca.csv}: a
+PCA of Kurucz stellar atmospheres at $R\approx140$, normalised to the eigenvalues,
+with the mean spectrum included as the first component, so that $\Ncomp=11$ in the
+default configuration. Reconstruction is $\texttt{spectra}=\texttt{basis.reconstruct}(\coef)$.
 \todo{Grid ranges ($T_{\rm eff}$, $\log g$, [Fe/H]), wavelength coverage, resolution
 treatment, explained variance, and the limitations of a stellar-only basis for galaxies.}
 
@@ -61,9 +100,14 @@ with $\mathsf{W}$ the inverse noise variance. The group penalty
 \citep{yuan2006group} switches off whole sources, which acts as source selection for
 candidate catalogues with spurious entries. Equation~(\ref{eq:objective}) is solved
 with FISTA \citep{beck2009fast} using adaptive restart \citep{odonoghue2015adaptive}
-and a step size from the power-iteration estimate of $\|\Hop\|^2$. The unregularised
-case is solved with LSQR \citep{paige1982lsqr} on the sparse operator, and serves as an
-internal baseline.
+and a step size from the power-iteration estimate of $\|\Hop\|^2$. Before solving,
+the data are normalised by the 90th percentile of the positive pixels,
+$\tilde{\data}=\data/s$ with $s=\mathrm{percentile}(\{d_i:d_i>0\},90)$; the solver
+runs on $\tilde{\data}$ and the solution is rescaled, $\hat{\coef}=s\,\hat{\tilde{\coef}}$.
+The default configuration uses \texttt{max\_iter}=300 (200 in the production runs),
+\texttt{lam}=0.0 (no regularisation in the baseline experiments). The unregularised
+case is also solved with LSQR \citep{paige1982lsqr} on the sparse operator, and
+serves as an internal baseline.
 \todo{Positivity? Choice and sensitivity of $\lambda$ (cross-validation / noise-based
 rule). Note: group-L1 does not impose spectral smoothness; sparse-group lasso is
 future work.}
@@ -72,3 +116,38 @@ future work.}
 \label{sec:noise}
 \todo{Poisson + read noise, definition of $\mathsf{W}$, treatment of bad pixels and of
 the background.}
+
+\subsection{Extraction and flux proxy}
+\label{sec:extraction}
+The model image is \texttt{op.apply(a).reshape(n\_rows, n\_cols)}. The per-source
+coefficients are $\coef_k=a_{k,:}$ (shape $\Nsrc\times\Ncomp$) and the reconstructed
+spectra are $\texttt{basis.reconstruct}(\coef)$, with a flux proxy
+$\sum_\ell f_k(\lambda_\ell)$ (sum over wavelength). For isolated sources
+(nearest-neighbour distance $>60\,\mathrm{px}$) a direct extraction is also computed:
+PSF-weighted extraction along the trace with a local background estimate, used as a
+comparison baseline.
+
+\subsection{Key parameters}
+\label{sec:params}
+\begin{table}[h]
+\caption{Default configuration used in the simulations of Sect.~\ref{sec:simulations}.}
+\label{tab:params}
+\centering
+\begin{tabular}{ll}
+\hline\hline
+Parameter & Value \\
+\hline
+PSF FWHM & $1.6\,\mathrm{px}$ (default) \\
+$\sigma_{\rm PSF}$ & ${\rm FWHM}/2.355$ \\
+\texttt{psf\_stamp\_size} & 7 (config); 21 in operator \\
+$\Nlam$ (wavelength samples) & 150 \\
+Wavelength range & $[7000, 23000]\,\text{\AA}$ (clamped) \\
+$\Ncomp$ (PCA components) & 11 \\
+Orders & $+1$ \\
+\texttt{max\_iter} & 300 (200 in runs) \\
+\texttt{lam} & 0.0 \\
+Isolation threshold & $60\,\mathrm{px}$ \\
+Data normalisation & 90th pct. of positive pixels \\
+\hline
+\end{tabular}
+\end{table}
