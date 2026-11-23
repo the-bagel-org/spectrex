@@ -1,0 +1,39 @@
+\section{Introduction}
+\label{sec:intro}
+
+% Paragraph 1 -- why slitless spectroscopy matters
+Slitless and grism spectroscopy disperses the light of every source in the field of view
+without target pre-selection. It underlies space surveys such as 3D-HST
+\citep{brammer2012,momcheva2016}, and is a core mode of \jwst/\niriss\ and of \euclid\
+\citep{lebrun2025q1}. \todo{Add \jwst\ WFSS and \euclid\ NISP references and survey sizes.}
+
+% Paragraph 2 -- the problem: overlap
+The price is overlap. Each source becomes a trace, and in crowded fields (clusters,
+Galactic plane, galaxy cores) traces of neighbouring sources overlap in the dispersion
+direction and the cross-dispersion direction. Contaminated flux from neighbours biases
+per-object extractions.
+
+% Paragraph 3 -- prior art
+Existing approaches include contamination modelling and subtraction in \texttt{aXe}
+\citep{kummel2009axe} and \texttt{grizli} \citep{brammer2023grizli}, and joint linear
+reconstruction in \texttt{LINEAR} \citep{ryan2018linear}. \todo{Add the 2026 scene
+reconstruction work \citep{astraatmadja2026} and \euclid\ SIR pipeline references.
+State precisely what each does, what it assumes about the spectra, and how it scales.}
+
+% Paragraph 4 -- our idea
+We take a forward-model view. Given positions of the sources (e.g. from direct images),
+the dispersed image is linear in the coefficients of a low-dimensional spectral basis.
+We store the operator as compact trace indices, so memory scales with the number of
+sources and not with the number of detector pixels squared, and solve for all
+sources jointly.
+
+% Paragraph 5 -- contributions and layout
+\textbf{Contributions.}
+(i) a compact, GPU-ready forward operator for grism dispersion (Sect.~\ref{sec:method});
+(ii) a joint solver with source-level sparsity;
+(iii) a quantitative characterisation on simulations
+(Sects.~\ref{sec:sims}--\ref{sec:results}) and a comparison to baselines
+(Sect.~\ref{sec:baselines});
+(iv) demonstrations on \jwst\ and \euclid\ data (Sect.~\ref{sec:real});
+(v) an open-source implementation, \spectrex.
+\todo{Code and data availability statement, repository URL, version.}

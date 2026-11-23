@@ -1,0 +1,26 @@
+\section{Comparison with baselines}
+\label{sec:baselines}
+
+We compare on identical simulated scenes, using the same metrics
+(Sect.~\ref{sec:metrics}).
+
+\begin{table*}[t]
+  \centering
+  \caption{Baselines. ``Internal'' baselines share the operator; ``external'' ones
+  re-implement or run the community method.}
+  \label{tab:baselines}
+  \begin{tabular}{llll}
+    \hline\hline
+    Method & Type & What it isolates & Status \\
+    \hline
+    Per-source optimal extraction, no deblending & external (\texttt{aXe}/\texttt{grizli}-like) & cost of ignoring contamination & \todo{implement} \\
+    Iterative contamination subtraction & external (\texttt{grizli}-like) & sequential vs joint solve & \todo{implement} \\
+    Unregularised LSQR on the same operator & internal & benefit of group sparsity & done (notebooks) \\
+    Ridge (Tikhonov) on the same operator & internal & benefit of group sparsity & done (notebooks) \\
+    Dense/CSR operator vs compact operator & internal (cost only) & memory and time gain & done (notebooks) \\
+    \texttt{LINEAR} \citep{ryan2018linear} & external & joint linear reconstruction & \todo{if code is usable} \\
+    \hline
+  \end{tabular}
+\end{table*}
+
+\todo{Describe each baseline and any parameters tuned. Honest statement of where the baselines win (e.g.\ sparse fields).}

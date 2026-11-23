@@ -1,0 +1,34 @@
+% ---------- local macros ----------
+\newcommand{\spectrex}{\texttt{specTrex}}
+\newcommand{\grismagic}{\texttt{grismagic}}
+\newcommand{\jwst}{\textit{JWST}}
+\newcommand{\euclid}{\textit{Euclid}}
+\newcommand{\niriss}{NIRISS}
+% notation
+\newcommand{\Npix}{N_{\rm pix}}
+\newcommand{\Nsrc}{K}
+\newcommand{\Ncomp}{M}
+\newcommand{\Nlam}{L}
+\newcommand{\Nord}{O}
+\newcommand{\coef}{\bm{a}}
+\newcommand{\Hop}{\mathsf{H}}
+\newcommand{\data}{\bm{d}}
+% drafting aids (remove before submission: set \draftfalse)
+\newif\ifdraft \drafttrue
+\newcommand{\todo}[1]{\ifdraft{\color{BrickRed}[TODO: #1]}\fi}
+\newcommand{\prelim}[1]{\ifdraft{\color{RoyalBlue}#1}\else #1\fi}
+% placeholder for figures that are not produced yet
+\newcommand{\figplaceholder}[3][0.9\linewidth]{%
+  \fbox{\parbox[c][#2][c]{#1}{\centering\color{gray}\small #3}}}
+
+\definecolor{lime}{HTML}{A6CE39}
+\DeclareRobustCommand{\orcidicon}{
+	\begin{tikzpicture}
+    	\draw[lime, fill=lime] (0,0) circle [radius=0.16] node[white] {{\fontfamily{qag}\selectfont \tiny ID}};
+    	\draw[white, fill=white] (-0.0625,0.095) circle [radius=0.007];
+    \end{tikzpicture}
+	\hspace{-2mm}
+}
+\DeclareRobustCommand{\orcit}[1]{
+	\href{https://orcid.org/#1}{\orcidicon}
+}

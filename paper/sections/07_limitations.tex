@@ -1,0 +1,21 @@
+\section{Limitations and possible solutions}
+\label{sec:limits}
+
+\begin{description}
+  \item[Memory on large images.] The operator and the image must fit in device
+  memory. Possible solution: split the image into strips along the cross-dispersion
+  direction, with overlaps equal to the trace length so that every trace falls in at
+  least one strip, solve each strip jointly and merge. \todo{Quantify the edge effects and
+  show the strip test on a full detector.}
+  \item[Known source positions.] Sources must be in the catalogue. Possible solution:
+  detection on the direct image, with group sparsity pruning false positives.
+  \todo{Test missing sources.}
+  \item[Stellar basis.] The default PCA basis models stars. Galaxies need redshifted
+  templates or a learned basis.
+  \item[No spectral smoothness prior.] Group sparsity selects sources but does not
+  smooth spectra. Possible solution: sparse-group lasso, or a second-difference penalty.
+  \item[No uncertainties.] FISTA yields a point estimate. Possible solutions: Monte Carlo
+  noise propagation, support-conditioned Gaussian posterior.
+  \item[PSF and calibration.] The PSF is a Gaussian and the trace calibration is assumed
+  exact. \todo{Test field-dependent PSF and calibration errors.}
+\end{description}

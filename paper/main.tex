@@ -1,0 +1,79 @@
+\documentclass[longauth, utf8]{aa}
+\usepackage{framed}
+\usepackage{graphicx}
+
+\usepackage[utf8]{inputenc}	
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage[dvipsnames, svgnames]{xcolor}
+\usepackage{tikz} 	
+\usepackage{txfonts}
+\usepackage{url}
+\usepackage[yyyymmdd]{datetime}
+\usepackage{rotating}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{multirow}
+\usepackage{journals}
+
+\input{macros}
+
+\begin{document}
+
+\title{\spectrex: scalable forward-model extraction of slitless spectra in crowded fields}
+% working title -- to be revisited once the real-data results exist
+
+\author{
+  M.~Fouesneau\orcit{0000-0001-9256-5516}\inst{1}
+  \and I.~Momcheva\inst{1}
+  \and A.~Seidel\inst{1}
+  \and R.~E.~Hviding\inst{1} 
+  \and ... add co-authors
+}
+
+\institute{Max Planck Institute for Astronomy, K\"onigstuhl 17, 69117 Heidelberg, Germany}
+
+\date{Received ; accepted }
+
+% A&A structured abstract: Context, Aims, Methods, Results, Conclusions
+\abstract
+{Wide-field slitless spectroscopy (WFSS) records the spectrum of every source in a
+field at once, but in crowded fields the dispersed traces overlap and standard
+per-object extraction is contaminated.}
+{We aim to extract the spectra of all sources in a WFSS exposure simultaneously, at the
+scale of full detector images.}
+{We cast the dispersion as a linear forward model from a low-dimensional spectral
+basis to the detector, stored as a compact trace operator that never builds the full
+sparse matrix, and solve for all sources jointly with a proximal (FISTA) solver and
+source-level group sparsity. \todo{one sentence on the PSF treatment}}
+{\todo{Headline numbers: recovery error vs source density and vs SNR, runtime and
+memory scaling, behaviour for nearby sources of different brightness, and the
+comparison with the baselines.}}
+{\todo{Conclusion sentence; mention \jwst/\niriss\ and \euclid\ demonstrations once available.}}
+
+\keywords{techniques: spectroscopic -- methods: data analysis -- methods: numerical --
+  instrumentation: spectrographs -- stars: general}
+
+\maketitle
+
+\input{sections/01_introduction}
+\input{sections/02_method}
+\input{sections/03_simulations}
+\input{sections/04_results}
+\input{sections/05_baselines}
+\input{sections/06_real_data}
+\input{sections/07_limitations}
+\input{sections/08_conclusions}
+
+\begin{acknowledgements}
+  \todo{Funding, software acknowledgements (\texttt{JAX}, \texttt{NumPy}, \texttt{SciPy},
+  \texttt{Astropy}, \texttt{Matplotlib}, \grismagic), data credits.}
+\end{acknowledgements}
+
+\bibliographystyle{aa}
+\bibliography{references}
+
+\begin{appendix}
+  \input{sections/A_appendix}
+\end{appendix}
+
+\end{document}

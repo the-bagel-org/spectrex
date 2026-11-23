@@ -1,0 +1,47 @@
+\section{Results on simulations}
+\label{sec:results}
+
+\subsection{Recovery vs source density}
+\label{sec:density}
+\todo{Sweep the number of sources at fixed per-source SNR; compare joint vs the
+baselines of Sect.~\ref{sec:baselines}. Source: \texttt{analysis\_recovery\_characterisation}.}
+\begin{figure}[t]
+  \centering
+  \figplaceholder{4cm}{Fig.\ 1: relative RMSE vs source density}
+  \caption{Placeholder: recovery error as a function of source density.}
+  \label{fig:density}
+\end{figure}
+
+\subsection{Recovery vs signal-to-noise}
+\label{sec:snr}
+\todo{Sweep SNR from 3 to 500 at fixed $\Nsrc$, with repeated noise realisations and
+error bars. Check the expected $1/\sqrt{\rm SNR}$ regime.}
+
+\subsection{Nearby sources of different brightness}
+\label{sec:pairs}
+\todo{Controlled two-source test: a faint source on the trace of a bright neighbour.
+Vary the flux ratio and the separation (in cross-dispersion and along dispersion).
+Report the bias of the faint-source spectrum and the failure threshold.}
+\begin{figure}[t]
+  \centering
+  \figplaceholder{4cm}{Fig.\ 2: faint-bright pair, error vs flux ratio and separation}
+  \caption{Placeholder: faint-bright pairs.}
+  \label{fig:pairs}
+\end{figure}
+
+\subsection{Computational performance}
+\label{sec:perf}
+\todo{Memory and time vs $\Nsrc$ and vs image size for the compact operator and
+the CSR matrix; convergence of FISTA vs LSQR vs wall-clock; GPU vs CPU if relevant.
+Source: \texttt{comparison\_computational}. Extend to the full $2048\times2048$ detector.}
+\begin{figure}[t]
+  \centering
+  \figplaceholder{4cm}{Fig.\ 3: memory and runtime scaling}
+  \caption{Placeholder: scaling with the number of sources and the image size.}
+  \label{fig:perf}
+\end{figure}
+
+\subsection{Sensitivity and robustness}
+\todo{Regularisation $\lambda$ sweep; effect of catalogue errors (position offsets,
+missing sources, spurious sources); basis truncation $M$; PSF mismatch between
+simulation and operator; calibration errors in the trace.}

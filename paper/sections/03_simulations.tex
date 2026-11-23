@@ -1,0 +1,19 @@
+\section{Simulations}
+\label{sec:sims}
+
+All quantitative tests use simulated \niriss\ GR150 images generated with
+\grismagic, so that the truth is known. The set-up is produced by
+\texttt{notebooks/simulate.py}.
+
+\subsection{Simulated data}
+\todo{Describe: filters (F115W, F150W, F200W), detector size, direct-image catalogue
+(\texttt{truth\_catalog.ecsv}), Kurucz template draws, magnitude distribution, noise
+model, PSF used by the simulator (sub-pixel stamping) vs the PSF in the operator.}
+
+\subsection{Metrics}
+\label{sec:metrics}
+We report (a) relative RMSE of the recovered spectrum
+$\|\hat f_k - f_k\|_2/\|f_k\|_2$ on a common wavelength grid, (b) spectral
+correlation, (c) the data residual image and its $\chi^2$ per pixel, and
+(d) wall-clock time and peak memory. \todo{Fix the definitions and define
+``isolated'' and ``blended'' sources (e.g.\ minimum trace overlap fraction).}

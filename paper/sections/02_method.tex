@@ -1,0 +1,74 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Forward model}
+\label{sec:forward}
+
+Let $\data\in\mathbb{R}^{\Npix}$ be the (flattened) dispersed image. We assume $\Nsrc$
+sources at known positions $(x_k,y_k)$, each with spectrum
+\begin{equation}
+  f_k(\lambda) = \sum_{m=1}^{\Ncomp} a_{km}\,\phi_m(\lambda),
+  \label{eq:basis}
+\end{equation}
+where $\phi_m$ are fixed basis functions and $\coef_k=(a_{k1},\dots,a_{k\Ncomp})$ are the
+unknowns. The dispersed image is
+\begin{equation}
+  \data = \Hop\,\coef + \bm{\epsilon},
+  \qquad
+  \Hop\,\coef = \sum_{k=1}^{\Nsrc}\sum_{o=1}^{\Nord}\sum_{\ell=1}^{\Nlam}
+     S_o(\lambda_\ell)\,f_k(\lambda_\ell)\,
+     \mathcal{P}\big[\bm{r}_{k,o}(\lambda_\ell)\big],
+  \label{eq:forward}
+\end{equation}
+where $o$ indexes dispersion orders, $S_o$ is the combined sensitivity,
+$\bm{r}_{k,o}(\lambda)$ is the trace position of source $k$ at wavelength $\lambda$
+from the instrument calibration (\grismagic), and $\mathcal{P}$ deposits flux on the
+detector. \todo{Define $\mathcal{P}$ exactly: bilinear scatter onto the four nearest pixels; optional Gaussian PSF
+via separable blur; wavelength-bin width / Jacobian convention.}
+
+\subsection{Spectral basis}
+\label{sec:basis}
+The basis is a PCA of a grid of Kurucz stellar atmospheres, with the mean spectrum
+included as the first component, so that $M = 11$ in the default configuration.
+\todo{Grid ranges ($T_{\rm eff}$, $\log g$, [Fe/H]), wavelength coverage, resolution
+treatment, explained variance, and the limitations of a stellar-only basis for galaxies.}
+
+\subsection{Compact trace operator}
+\label{sec:operator}
+A conventional implementation builds the sparse matrix $\Hop$ with $\Npix$ rows and
+$\Nsrc\Ncomp$ columns. Our \texttt{JAXOperator} instead stores
+\begin{itemize}
+  \item trace indices $\mathrm{idx}[k,o,\ell]$ (and the bilinear weights), shape
+        $\Nsrc\times\Nord\times\Nlam$,
+  \item a shared weight table $w[o,\ell,m]=S_o(\lambda_\ell)\phi_m(\lambda_\ell)$,
+        independent of $\Nsrc$ and of the image size.
+\end{itemize}
+The product $\Hop\coef$ is a gather--scatter on these arrays and the adjoint
+$\Hop^{\mathsf T}\bm{r}$ is the transpose gather, both JIT-compiled in JAX. Memory is
+therefore $\mathcal{O}(\Nsrc\Nord\Nlam + \Nord\Nlam\Ncomp)$.
+\todo{State measured memory and run time against the CSR matrix; point to Sect.~\ref{sec:perf}.}
+
+\subsection{Inference}
+\label{sec:inference}
+We solve
+\begin{equation}
+  \hat{\coef} = \arg\min_{\coef}\;
+    \tfrac12\,\big\|\mathsf{W}^{1/2}(\Hop\coef-\data)\big\|_2^2
+    + \lambda\sum_{k=1}^{\Nsrc}\|\coef_k\|_2 ,
+  \label{eq:objective}
+\end{equation}
+with $\mathsf{W}$ the inverse noise variance. The group penalty
+\citep{yuan2006group} switches off whole sources, which acts as source selection for
+candidate catalogues with spurious entries. Equation~(\ref{eq:objective}) is solved
+with FISTA \citep{beck2009fast} using adaptive restart \citep{odonoghue2015adaptive}
+and a step size from the power-iteration estimate of $\|\Hop\|^2$. The unregularised
+case is solved with LSQR \citep{paige1982lsqr} on the sparse operator, and serves as an
+internal baseline.
+\todo{Positivity? Choice and sensitivity of $\lambda$ (cross-validation / noise-based
+rule). Note: group-L1 does not impose spectral smoothness; sparse-group lasso is
+future work.}
+
+\subsection{Noise model}
+\label{sec:noise}
+\todo{Poisson + read noise, definition of $\mathsf{W}$, treatment of bad pixels and of
+the background.}
